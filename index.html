@@ -32,7 +32,8 @@ button{width:100%;padding:12px;margin-top:8px;border:0;border-radius:8px;backgro
 </section>
 <section>
 <h2>Sinyal</h2>
-<p>Belum ada sinyal. Scanner dibuat pada tahap berikutnya.</p>
+<p>Belum ada sinyal.<div id="scanner-status">Memuat scanner...</div>
+<div id="scanner-results"></div>.</p>
 </section>
 </main>
 <script>
@@ -70,6 +71,44 @@ function run() {
 }
 document.getElementById('retry').onclick = run;
 run();
+</script>
+  <script>
+async function loadScanner() {
+  const status = document.getElementById("scanner-status");
+  const results = document.getElementById("scanner-results");
+
+  try {
+    status.textContent = "Sedang memindai Binance Futures...";
+    const response = await fetch("/api/scan");
+    const data = await response.json();
+
+    if (!data.ok) throw new Error(data.error || "Scanner gagal");
+
+    if (!data.signals || data.signals.length === 0) {
+      status.textContent = "Pemindaian selesai. Belum ada sinyal BUY/SELL.";
+      results.innerHTML = "";
+      return;
+    }
+
+    status.textContent =
+      "Pemindaian selesai. " + data.signals.length + " sinyal ditemukan.";
+
+    results.innerHTML = data.signals.map(item => `
+      <div style="padding:12px;margin:10px 0;border:1px solid #888;border-radius:10px">
+        <h3>${item.symbol} — ${item.signal}</h3>
+        <p>Harga: ${item.price}</p>
+        <p>RSI: ${item.rsi}</p>
+        <p>EMA20: ${item.ema20}</p>
+        <p>EMA50: ${item.ema50}</p>
+      </div>
+    `).join("");
+  } catch (error) {
+    status.textContent = "Gagal memuat scanner: " + error.message;
+  }
+}
+
+loadScanner();
+setInterval(loadScanner, 300000);
 </script>
 </body>
 </html>
