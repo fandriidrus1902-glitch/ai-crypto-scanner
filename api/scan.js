@@ -4,7 +4,13 @@ export default async function handler(req, res) {
     const info = await fetch(`${base}/fapi/v1/exchangeInfo`);
     const market = await info.json();
 
-    const symbols = market.symbols.filter(
+if (!info.ok || !Array.isArray(market.symbols)) {
+  throw new Error(
+    market.msg || "Binance tidak mengirim daftar pasangan Futures"
+  );
+}
+
+const symbols = market.symbols.filter(
       s => s.status === "TRADING" &&
            s.contractType === "PERPETUAL" &&
            s.quoteAsset === "USDT"
