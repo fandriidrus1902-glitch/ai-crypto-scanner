@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Crypto Futures Scanner</title>
+<style>
+:root{color-scheme:light;--bg:#eef2f4;--card:#fff;--ink:#14232b;--mute:#566a74;--line:#d3dde2;--ok:#087f5b;--bad:#c02b3c;--btn:#14507a}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1b22;--card:#172731;--ink:#e8f0f3;--mute:#9db1bb;--line:#2a404c;--ok:#4cd4a3;--bad:#ff7d8a;--btn:#2a78ad}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+main{max-width:640px;margin:auto;padding:20px 16px}
+h1{font-size:1.5rem;margin:0}
+h2{font-size:1.05rem;margin:0 0 8px}
+p{color:var(--mute);margin:4px 0 12px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+span[id]{text-align:right}
+button{width:100%;padding:12px;margin-top:8px;border:0;border-radius:8px;background:var(--btn);color:#fff;font-size:1rem}
+</style>
+</head>
+<body>
+<main>
+<h1>AI Crypto Futures Scanner</h1>
+<p>Binance USDT-M Perpetual. Hanya sinyal, tidak ada transaksi otomatis.</p>
+<section>
+<h2>Tes koneksi Binance</h2>
+<div class="row">Dari HP kamu<span id="hp">Memeriksa…</span></div>
+<div class="row">Dari server Vercel<span id="server">Memeriksa…</span></div>
+<button id="retry">Tes ulang</button>
+</section>
+<section>
+<h2>Sinyal</h2>
+<p>Belum ada sinyal. Scanner dibuat pada tahap berikutnya.</p>
+</section>
+</main>
+<script>
+function show(id, ok, text) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = ok ? 'ok' : 'bad';
+}
+async function testPhone() {
+  try {
+    const r = await fetch('https://fapi.binance.com/fapi/v1/time', { signal: AbortSignal.timeout(10000) });
+    show('hp', r.ok, r.ok ? 'Tersambung' : 'Ditolak (HTTP ' + r.status + ')');
+  } catch (e) {
+    show('hp', false, 'Gagal tersambung');
+  }
+}
+async function testServer() {
+  try {
+    const r = await fetch('/api/health', { signal: AbortSignal.timeout(15000) });
+    const d = await r.json();
+    const fail = d.status ? 'Ditolak (HTTP ' + d.status + ')' : 'Gagal tersambung';
+    show('server', d.ok, (d.ok ? 'Tersambung' : fail) + (d.region ? ', region ' + d.region : ''));
+  } catch (e) {
+    show('server', false, 'API belum berjalan');
+  }
+}
+function run() {
+  for (const id of ['hp', 'server']) {
+    const el = document.getElementById(id);
+    el.textContent = 'Memeriksa…';
+    el.className = '';
+  }
+  testPhone();
+  testServer();
+}
+document.getElementById('retry').onclick = run;
+run();
+</script>
+</body>
+</html>
