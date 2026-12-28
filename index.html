@@ -233,7 +233,7 @@ signals.push({
   tp: Number((price + direction * atr * 1.5).toPrecision(8)),
   sl: Number((price - direction * atr).toPrecision(8))
 });
-
+    }
     async function worker() {
       while (nextIndex < symbols.length) {
         const index = nextIndex++;
