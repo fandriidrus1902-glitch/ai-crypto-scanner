@@ -203,18 +203,36 @@ async function loadScanner() {
       const atr = ranges.reduce((a, b) => a + b, 0) / ranges.length;
       const direction = buy ? 1 : -1;
 
-      signals.push({
-        symbol,
-        signal: buy ? "BUY" : "SELL",
-        price,
-        rsi: Number(strength.toFixed(2)),
-        ema20: Number(e20.toPrecision(8)),
-        ema50: Number(e50.toPrecision(8)),
-        entry: price,
-        tp: Number((price + direction * atr * 1.5).toPrecision(8)),
-        sl: Number((price - direction * atr).toPrecision(8))
-      });
-    }
+      const rsiScore = Math.max(
+  0,
+  20 - Math.abs(strength - (buy ? 60 : 40))
+);
+
+const emaSpreadPct = Math.abs(e20 - e50) / price * 100;
+const emaScore = Math.min(15, emaSpreadPct * 15);
+
+const priceCorrect = buy
+  ? price >= e20
+  : price <= e20;
+
+const priceScore = priceCorrect ? 15 : 0;
+
+const score = Math.round(
+  30 + 20 + rsiScore + emaScore + priceScore
+);
+
+signals.push({
+  symbol,
+  signal: buy ? "BUY" : "SELL",
+  score,
+  price,
+  rsi: Number(strength.toFixed(2)),
+  ema20: Number(e20.toPrecision(8)),
+  ema50: Number(e50.toPrecision(8)),
+  entry: price,
+  tp: Number((price + direction * atr * 1.5).toPrecision(8)),
+  sl: Number((price - direction * atr).toPrecision(8))
+});
 
     async function worker() {
       while (nextIndex < symbols.length) {
@@ -250,19 +268,39 @@ async function loadScanner() {
       return;
     }
 
-    results.innerHTML = signals.map(item => `
-      <div style="padding:14px;margin:10px 0;border:1px solid #888;border-radius:12px">
-        <h3>${item.symbol} — ${item.signal}</h3>
-        <p>Harga: ${item.price}</p>
-        <p>RSI: ${item.rsi}</p>
-        <p>EMA20: ${item.ema20}</p>
-        <p>EMA50: ${item.ema50}</p>
-        <p>Entry: ${item.entry}</p>
-        <p>Take Profit: ${item.tp}</p>
-        <p>Stop Loss: ${item.sl}</p>
-        <p>Konfirmasi tren: 1H + 4H</p>
+results.innerHTML = signals.map(item => {
+  const scoreColor = item.score >= 80
+    ? "#16a34a"
+    : item.score >= 65
+      ? "#d97706"
+      : "#dc2626";
+
+  return `
+    <div style="padding:14px;margin:10px 0;border:1px solid #888;border-radius:12px">
+      <h3>${item.symbol} — ${item.signal}</h3>
+
+      <div style="margin:12px 0">
+        <strong>Skor Kekuatan Sinyal: ${item.score}/100</strong>
+        <div style="height:10px;background:#ddd;border-radius:10px;margin-top:6px;overflow:hidden">
+          <div style="height:100%;width:${item.score}%;background:${scoreColor};border-radius:10px"></div>
+        </div>
+        <p style="color:${scoreColor};font-weight:bold">
+          ${item.score >= 80 ? "KUAT" : item.score >= 65 ? "SEDANG" : "LEMAH"}
+        </p>
       </div>
-    `).join("");
+
+      <p>Harga: ${item.price}</p>
+      <p>RSI: ${item.rsi}</p>
+      <p>EMA20: ${item.ema20}</p>
+      <p>EMA50: ${item.ema50}</p>
+      <p>Entry: ${item.entry}</p>
+      <p>Take Profit: ${item.tp}</p>
+      <p>Stop Loss: ${item.sl}</p>
+      <p>Konfirmasi tren: 1H + 4H</p>
+    </div>
+  `;
+}).join("");
+
 
   } catch (error) {
     status.textContent = "Gagal memindai: " + error.message;
