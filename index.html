@@ -177,7 +177,17 @@ const API = "https://fapi.binance.com";
 const REFRESH_MS = 5 * 60 * 1000;
 const MAX_COINS = 30;
 const MIN_VOLUME = 5000000;
-
+// PRO MAX V2 — SMART COIN FILTER
+const SMART_FILTER = {
+  min24hChange: 1.0,
+  max24hChange: 25,
+  minRangePct: 2,
+  maxRangePct: 30,
+  minRvol: 1.2,
+  maxWickRatio: 0.75,
+  minAtrPct: 0.08,
+  maxAtrPct: 3.5
+};
 let scanning = false;
 let timer = null;
 
@@ -331,12 +341,25 @@ function indicators(candles){
   const mac=macd(closes);
   const bands=bollinger(closes);
   const ad=adx(candles);
+  const candleRange=Math.max(
+  last.high-last.low,
+  Number.EPSILON
+);
 
+const bodyHigh=Math.max(last.open,last.close);
+const bodyLow=Math.min(last.open,last.close);
+
+const wickRatio=Math.max(
+  last.high-bodyHigh,
+  bodyLow-last.low
+)/candleRange;
   return {
     close:last.close,
     previousClose:previous.close,
     candleHigh:last.high,
+    candleOpen:last.open,
     candleLow:last.low,
+    wickRatio,
     ema20:ema(closes,20),
     ema50:ema(closes,50),
     ema200:ema(closes,200),
@@ -402,7 +425,13 @@ async function analyzeCoin(coin){
   const a30=indicators(m30);
   const a15=indicators(m15);
   const a5=indicators(m5);
+ // SMART VOLATILITY & VOLUME CONFIRMATION
+const atrPct = (a15.atr / a15.close) * 100;
 
+const marketQualityOk =
+  atrPct >= SMART_FILTER.minAtrPct &&
+  atrPct <= SMART_FILTER.maxAtrPct &&
+  a15.rvol >= SMART_FILTER.minRvol;
   const trends=[
     direction(a4),direction(a1),direction(a30)
   ];
@@ -427,23 +456,25 @@ async function analyzeCoin(coin){
     a5.close>a5.previousClose &&
     a5.close>a5.close-(a5.atr*0.1) &&
     a5.rsi>48 &&
-    a5.macd.hist>0;
-
+    a5.macd.hist>0 &&
+a5.wickRatio<=SMART_FILTER.maxWickRatio;
   const shortEntry=
-    a5.close<a5.ema20 &&
-    a5.close<a5.previousClose &&
-    a5.rsi<52 &&
-    a5.macd.hist<0;
+  a5.close<a5.ema20 &&
+  a5.close<a5.previousClose &&
+  a5.rsi<52 &&
+  a5.macd.hist<0 &&
+  a5.wickRatio<=SMART_FILTER.maxWickRatio;
 
   const trendStrength=a30.adx>=16;
   let side=null;
 
-  if(allLong && longMomentum && longEntry && trendStrength){
+  if(allLong && longMomentum && longEntry &&
+   trendStrength && marketQualityOk){
     side="LONG";
-  }else if(allShort && shortMomentum && shortEntry && trendStrength){
-    side="SHORT";
+}else if(allShort && shortMomentum && shortEntry &&
+         trendStrength && marketQualityOk){
+  side="SHORT";
   }
-
   let score=0;
   if(allLong || allShort) score+=30;
   if(a30.adx>=20) score+=10;
@@ -621,7 +652,13 @@ async function scan(){
           rangePct
         };
       })
-      .sort((a,b)=>
+      .filter(c =>
+        Math.abs(c.change) >= SMART_FILTER.min24hChange &&
+        Math.abs(c.change) <= SMART_FILTER.max24hChange &&
+        c.rangePct >= SMART_FILTER.minRangePct &&
+        c.rangePct <= SMART_FILTER.maxRangePct
+      )
+     .sort((a,b)=>
         (b.rangePct*Math.log10(b.volume+1))-
         (a.rangePct*Math.log10(a.volume+1))
       )
