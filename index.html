@@ -475,12 +475,13 @@ a5.wickRatio<=SMART_FILTER.maxWickRatio;
          trendStrength && marketQualityOk){
   side="SHORT";
   }
+  
   let score=0;
   if(allLong || allShort) score+=30;
   if(a30.adx>=20) score+=10;
   if(a1.adx>=18) score+=5;
-  if((longMomentum||shortMomentum)) score+=20;
-  if((longEntry||shortEntry)) score+=15;
+  if(longMomentum || shortMomentum) score+=20;
+  if(longEntry || shortEntry) score+=15;
   if(a15.rvol>=1.5) score+=10;
   else if(a15.rvol>=1.1) score+=5;
   if(a15.bb && (
@@ -488,6 +489,39 @@ a5.wickRatio<=SMART_FILTER.maxWickRatio;
     a15.close<a15.bb.lower
   )) score+=5;
   if(a5.atr/a5.close*100>0.05) score+=5;
+
+  if(a30.adx>=20) score+=10;
+  if(a1.adx>=18) score+=5;
+  if(longMomentum || shortMomentum) score+=20;
+  if(longEntry || shortEntry) score+=15;
+  if(a15.rvol>=1.5) score+=10;
+  else if(a15.rvol>=1.1) score+=5;
+  if(a15.bb && (
+    a15.close>a15.bb.upper ||
+    a15.close<a15.bb.lower
+  )) score+=5;
+  if(a5.atr/a5.close*100>0.05) score+=5;
+
+  // EARLY MOMENTUM DETECTOR
+  const longVotes=trends.filter(x=>x==="LONG").length;
+  const shortVotes=trends.filter(x=>x==="SHORT").length;
+
+  let earlySide=null;
+  let earlyScore=0;
+
+  if(!side && longVotes>=2 && longMomentum &&
+     a30.adx>=14 && a15.rvol>=1.05){
+    earlySide="EARLY LONG";
+    earlyScore=longVotes*20+20+
+      (a30.adx>=20?10:0)+
+      (a15.rvol>=1.5?10:0);
+  }else if(!side && shortVotes>=2 && shortMomentum &&
+     a30.adx>=14 && a15.rvol>=1.05){
+    earlySide="EARLY SHORT";
+    earlyScore=shortVotes*20+20+
+      (a30.adx>=20?10:0)+
+      (a15.rvol>=1.5?10:0);
+  }
 
   const entry=a5.close;
   const risk=a5.atr*1.3;
@@ -503,6 +537,7 @@ a5.wickRatio<=SMART_FILTER.maxWickRatio;
 
   return {
     symbol,side,score,entry,sl,tp,
+    earlySide,earlyScore,
     a4,a1,a30,a15,a5,
     volatility:coin.rangePct,
     change:coin.change,
@@ -516,64 +551,100 @@ function money(n){
 }
 
 function signalHTML(item){
-  const isLong=item.side==="LONG";
-  const cls=isLong?"long":"short";
-  const sideCls=isLong?"buy":"sell";
+  const isEarly = !item.side && !!item.earlySide;
+  const displaySide = item.side || item.earlySide || "WAIT";
+  const isLong = displaySide.includes("LONG");
+  const cls = isLong ? "long" : "short";
+  const sideCls = isLong ? "buy" : "sell";
+
+  const score = isEarly ? item.earlyScore : item.score;
+  const heading = isEarly ? displaySide : displaySide;
 
   return `
   <article class="signal ${cls}">
     <div class="signal-head">
       <div>
         <h3>${item.symbol}
-          <span class="${sideCls}">${item.side}</span>
+          <span class="${sideCls}">${heading}</span>
         </h3>
-        <span class="tag">Skor indikator ${item.score}/100</span>
+        <span class="tag">
+          ${isEarly ? "EARLY MOMENTUM" : "CONFIRMED SIGNAL"}
+        </span>
       </div>
-      <div class="score ${sideCls}">${item.score}/100</div>
+      <div class="score ${sideCls}">${score}/100</div>
     </div>
 
     <div class="data-grid">
-      <div class="data"><small>Entry indikatif</small><b>${money(item.entry)}</b></div>
-      <div class="data"><small>Stop Loss</small><b>${money(item.sl)}</b></div>
-      <div class="data"><small>Take Profit</small><b>${money(item.tp)}</b></div>
-      <div class="data"><small>RSI M15</small><b>${fmt(item.a15.rsi,2)}</b></div>
-      <div class="data"><small>ADX M30</small><b>${fmt(item.a30.adx,2)}</b></div>
-      <div class="data"><small>RVOL M15</small><b>${fmt(item.a15.rvol,2)}x</b></div>
+      <div class="data">
+        <small>Harga M5</small>
+        <b>${money(item.a5.close)}</b>
+      </div>
+      <div class="data">
+        <small>RSI M15</small>
+        <b>${fmt(item.a15.rsi,2)}</b>
+      </div>
+      <div class="data">
+        <small>ADX M30</small>
+        <b>${fmt(item.a30.adx,2)}</b>
+      </div>
+      <div class="data">
+        <small>RVOL M15</small>
+        <b>${fmt(item.a15.rvol,2)}x</b>
+      </div>
+      <div class="data">
+        <small>ATR M15</small>
+        <b>${fmt(item.a15.atr/item.a15.close*100,3)}%</b>
+      </div>
+      <div class="data">
+        <small>Tren H4/H1/M30</small>
+        <b>${item.a4 ? direction(item.a4) : "-"} / ${direction(item.a1)} / ${direction(item.a30)}</b>
+      </div>
     </div>
 
-    <p class="muted">
-      Tren H4: ${direction(item.a4)} ·
-      H1: ${direction(item.a1)} ·
-      M30: ${direction(item.a30)}
-    </p>
-    <p class="muted">
-      Momentum M15: ${item.a15.macd.hist>0?"Positif":"Negatif"} ·
-      Konfirmasi M5: ${item.a5.macd.hist>0?"Positif":"Negatif"}
-    </p>
-    <p class="warning">
-      Entry dihitung dari candle M5 yang telah ditutup.
-      Periksa harga terkini, spread, dan kondisi pasar sebelum mengambil keputusan.
-    </p>
+    ${isEarly ? `
+      <p class="warning">
+        Momentum awal terdeteksi. Konfirmasi entry M5 belum lengkap.
+        Jangan gunakan sebagai sinyal entry.
+      </p>
+    ` : `
+      <div class="data-grid">
+        <div class="data"><small>Entry indikatif</small><b>${money(item.entry)}</b></div>
+        <div class="data"><small>Stop Loss</small><b>${money(item.sl)}</b></div>
+        <div class="data"><small>Take Profit</small><b>${money(item.tp)}</b></div>
+      </div>
+    `}
   </article>`;
 }
 
 function renderSignals(results){
   const signals=results
-    .filter(x=>x.side)
-    .sort((a,b)=>b.score-a.score);
+    .filter(x=>x.side || x.earlySide)
+    .sort((a,b)=>{
+      const scoreA=a.side ? a.score : a.earlyScore;
+      const scoreB=b.side ? b.score : b.earlyScore;
+      return scoreB-scoreA;
+    });
 
-  $("signalCount").textContent=signals.length;
+  const confirmed=signals.filter(x=>x.side).length;
+  const early=signals.filter(x=>!x.side && x.earlySide).length;
+
+  $("signalCount").textContent=confirmed;
 
   if(!signals.length){
     $("scanner-results").innerHTML=
-      '<p class="muted">Belum ada sinyal yang memenuhi seluruh filter. Menunggu momentum yang lebih jelas.</p>';
+      '<p class="muted">Belum ada sinyal terkonfirmasi atau momentum awal. Scanner terus memantau pasar.</p>';
     return;
   }
 
-  $("scanner-results").innerHTML=
-    signals.map(signalHTML).join("");
+  $("scanner-results").innerHTML=`
+    <p class="muted">
+      Sinyal terkonfirmasi: ${confirmed} ·
+      Momentum awal: ${early}
+    </p>
+    ${signals.map(signalHTML).join("")}
+  `;
 }
-
+  
 function renderWatchlist(coins){
   const top=coins.slice(0,12);
   $("watchlist").innerHTML=top.map(c=>`
