@@ -3,783 +3,267 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Crypto Futures Scanner PRO MAX</title>
+<title>AI Crypto Futures Scanner PRO MAX V3</title>
 <style>
-:root{
-  color-scheme:dark;
-  --bg:#0b1118;--card:#151f2b;--line:#29394a;
-  --text:#edf4fa;--muted:#91a4b7;
-  --green:#16c784;--red:#ea3943;--yellow:#f0b90b;--blue:#4da3ff;
-}
+:root{color-scheme:dark;--line:#29394a;--muted:#91a4b7;--green:#16c784;--red:#ea3943}
 *{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:Arial,sans-serif;padding:16px;
-}
-main{max-width:1050px;margin:auto}
-header{padding:12px 0 18px}
-h1{font-size:25px;margin:0 0 8px}
-h2{font-size:18px;margin:0 0 12px}
-h3{font-size:16px;margin:0 0 10px}
-p{line-height:1.5}
-.muted{color:var(--muted);font-size:13px}
-.card{
-  background:var(--card);border:1px solid var(--line);
-  border-radius:13px;padding:15px;margin:12px 0;
-}
-.stats{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:9px;
-}
-.stat{
-  background:#101923;border:1px solid var(--line);
-  padding:12px;border-radius:10px;min-width:0;
-}
-.stat strong{display:block;font-size:20px;margin-top:6px}
-button{
-  border:0;border-radius:9px;padding:12px 17px;
-  font-weight:bold;background:var(--yellow);color:#111;
-  cursor:pointer;font-size:14px;
-}
+body{margin:0;background:#0b1118;color:#edf4fa;font-family:Arial,sans-serif;padding:10px}
+main{max-width:900px;margin:auto}
+h1{font-size:21px}h2{font-size:17px;margin:0 0 10px}h3{font-size:15px;margin:0 0 8px}
+.card,.signal{background:#151f2b;border:1px solid var(--line);border-radius:12px;padding:13px;margin:12px 0}
+.signal{background:#101923}
+.long{border-left:4px solid var(--green)}.short{border-left:4px solid var(--red)}
+.buy{color:var(--green)}.sell{color:var(--red)}
+.muted{color:var(--muted);font-size:13px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;font-size:14px}
+.grid div{background:#172331;padding:8px;border-radius:8px;overflow-wrap:anywhere}
+.grid small{display:block;color:var(--muted)}
+button{border:0;border-radius:9px;padding:12px 17px;font-weight:bold;background:#f0b90b;color:#111}
 button:disabled{opacity:.5}
-.status{font-size:13px;color:var(--muted);margin-top:12px}
-.progress{
-  height:7px;background:#263443;border-radius:10px;
-  overflow:hidden;margin-top:10px;
-}
-#progressBar{height:100%;width:0;background:var(--blue)}
-.signal{
-  border:1px solid var(--line);border-radius:12px;
-  padding:14px;margin:12px 0;background:#101923;
-}
-.signal.long{border-left:4px solid var(--green)}
-.signal.short{border-left:4px solid var(--red)}
-.signal-head{
-  display:flex;justify-content:space-between;
-  gap:10px;flex-wrap:wrap;align-items:center;
-}
-.tag{
-  padding:5px 9px;border-radius:7px;font-size:12px;
-  font-weight:bold;background:#263443;
-}
-.buy{color:var(--green)}
-.sell{color:var(--red)}
-.score{font-size:20px;font-weight:bold}
-.data-grid{
-  display:grid;grid-template-columns:repeat(3,1fr);
-  gap:9px;margin-top:12px;
-}
-.data{
-  background:#172331;padding:9px;border-radius:8px;
-  min-width:0;overflow-wrap:anywhere;
-}
-.data small{display:block;color:var(--muted);margin-bottom:5px}
-.data b{font-size:13px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{
-  padding:10px 7px;text-align:left;
-  border-bottom:1px solid var(--line);
-}
-th{color:var(--muted);font-weight:normal}
-.table-wrap{overflow-x:auto}
-.warning{
-  color:#f4c75e;font-size:12px;line-height:1.5;
-}
-footer{padding:18px 0;color:var(--muted);font-size:12px}
-@media(max-width:520px){
-  body{padding:10px}
-  h1{font-size:21px}
-  .stats{grid-template-columns:repeat(3,1fr)}
-  .stat strong{font-size:16px}
-  .data-grid{grid-template-columns:repeat(2,1fr)}
-}
+.bar{height:7px;background:#263443;margin:10px 0}#progressBar{height:100%;width:0;background:#4da3ff}
 </style>
 </head>
 <body>
 <main>
-<header>
-  <h1>⚡ AI Crypto Futures Scanner PRO MAX</h1>
-  <p class="muted">
-    Binance USDT-M Futures · LONG & SHORT · Multi-Timeframe Analysis
-  </p>
-</header>
-
+<h1>⚡ AI Crypto Futures Scanner PRO MAX V3</h1>
+<p class="muted">Binance USDT-M Perpetual · H4 + H1 tren · M15 momentum · M5 konfirmasi</p>
 <section class="card">
-  <h2>Dashboard Scanner</h2>
-  <div class="stats">
-    <div class="stat">
-      <span class="muted">Koin dipindai</span>
-      <strong id="scanned">0</strong>
-    </div>
-    <div class="stat">
-      <span class="muted">Sinyal aktif</span>
-      <strong id="signalCount">0</strong>
-    </div>
-    <div class="stat">
-      <span class="muted">Mode</span>
-      <strong style="font-size:15px">BOTH</strong>
-    </div>
-  </div>
-  <div class="status" id="status">Menunggu scanner...</div>
-  <div class="progress"><div id="progressBar"></div></div>
-  <p style="margin:14px 0 0">
-    <button id="retry">▶ Mulai / Scan ulang</button>
-  </p>
-  <p class="muted">Pembaruan otomatis setiap 5 menit.</p>
+  <div id="status" class="muted">Menunggu scanner...</div>
+  <div class="bar"><div id="progressBar"></div></div>
+  <div class="muted" id="market"></div>
+  <p><button id="retry">▶ Scan ulang</button></p>
 </section>
-
 <section class="card">
-  <h2>🔥 Sinyal LONG / SHORT</h2>
-  <div id="scanner-results">
-    <p class="muted">Belum ada hasil pemindaian.</p>
-  </div>
+  <h2>Hasil Scan (10 teratas + semua sinyal)</h2>
+  <div id="results" class="muted">Belum ada hasil.</div>
 </section>
-
-<section class="card">
-  <h2>🌪️ Top Volatility Watchlist</h2>
-  <p class="muted">Koin dengan kombinasi volatilitas dan volume tertinggi.</p>
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Koin</th><th>Range 24H</th>
-          <th>Perubahan</th><th>Volume 24H</th>
-        </tr>
-      </thead>
-      <tbody id="watchlist">
-        <tr><td colspan="4">Menunggu data...</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<section class="card">
-  <h2>🧠 Indikator Analisis</h2>
-  <p class="muted">
-    EMA 20/50/200 · RSI 14 · MACD 12/26/9 · ADX 14 ·
-    ATR 14 · RVOL 20 · Bollinger Bands 20,2 ·
-    Support & Resistance.
-  </p>
-  <p class="muted">
-    H4 + H1 + M30 = tren. M15 = momentum. M5 = konfirmasi eksekusi.
-  </p>
-</section>
-
-<footer>
-  Data publik Binance Futures. Scanner hanya alat bantu analisis,
-  bukan rekomendasi transaksi atau jaminan keuntungan.
-</footer>
+<p class="muted">Skor menunjukkan jumlah syarat teknikal yang terpenuhi, bukan peluang menang. Hanya sinyal, eksekusi manual. Bukan jaminan keuntungan.</p>
 </main>
-
 <script>
 "use strict";
+const API="https://fapi.binance.com";
+const CFG={maxCoins:30,minVolume:20e6,maxChange:25,minScore:75,minRvol:1.2,minAdx:20,
+  maxStretch:1.5,maxFunding:0.001,minRR:1.5,maxRR:2,limit:499};
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let scanning=false,timer=null,blockedUntil=0;
 
-const API = "https://fapi.binance.com";
-const REFRESH_MS = 5 * 60 * 1000;
-const MAX_COINS = 30;
-const MIN_VOLUME = 5000000;
-// PRO MAX V2 — SMART COIN FILTER
-const SMART_FILTER = {
-  min24hChange: 1.0,
-  max24hChange: 25,
-  minRangePct: 2,
-  maxRangePct: 30,
-  minRvol: 1.2,
-  maxWickRatio: 0.75,
-  minAtrPct: 0.08,
-  maxAtrPct: 3.5
-};
-let scanning = false;
-let timer = null;
-
-const $ = id => document.getElementById(id);
-
-function fmt(n, digits=5){
-  if(!Number.isFinite(n)) return "-";
-  return Number(n).toLocaleString("en-US",{
-    maximumFractionDigits:digits
-  });
-}
-
-function pct(n){
-  return (n >= 0 ? "+" : "") + fmt(n,2) + "%";
-}
-
-function setStatus(message){
-  $("status").textContent = message;
-}
-
-function setProgress(done,total){
-  $("progressBar").style.width =
-    (total ? done/total*100 : 0) + "%";
-}
-
-async function getJSON(url){
-  const response = await fetch(url);
-  if(!response.ok){
-    throw new Error("HTTP " + response.status);
+async function getJSON(path){
+  for(let attempt=1;;attempt++){
+    if(Date.now()<blockedUntil) throw new Error("Batas request Binance, tunggu sebentar");
+    const ctrl=new AbortController();
+    const t=setTimeout(()=>ctrl.abort(),12000);
+    try{
+      const res=await fetch(API+path,{signal:ctrl.signal});
+      if(res.status===429||res.status===418){
+        blockedUntil=Date.now()+(Number(res.headers.get("Retry-After"))||120)*1000;
+        throw new Error("Batas request Binance (HTTP "+res.status+")");
+      }
+      if(!res.ok) throw new Error("HTTP "+res.status);
+      return await res.json();
+    }catch(e){
+      if(attempt>=3||Date.now()<blockedUntil) throw e;
+      await sleep(800*attempt);
+    }finally{clearTimeout(t);}
   }
-  return response.json();
 }
 
-function ema(values,period){
-  if(values.length < period) return NaN;
-  const k = 2/(period+1);
-  let result = values.slice(0,period)
-    .reduce((a,b)=>a+b,0)/period;
-  for(let i=period;i<values.length;i++){
-    result = values[i]*k + result*(1-k);
-  }
-  return result;
+/* ---------- Indikator (rumus standar / Wilder) ---------- */
+function emaSeries(v,p){
+  const out=Array(v.length).fill(NaN);
+  if(v.length<p) return out;
+  let e=v.slice(0,p).reduce((a,b)=>a+b,0)/p;
+  out[p-1]=e;
+  for(let i=p;i<v.length;i++){e+=(v[i]-e)*2/(p+1);out[i]=e;}
+  return out;
 }
-
-function rsi(values,period=14){
-  if(values.length < period+1) return NaN;
-  let gain=0,loss=0;
-  const start=values.length-period;
-  for(let i=start;i<values.length;i++){
-    const change=values[i]-values[i-1];
-    if(change>0) gain+=change;
-    else loss-=change;
-  }
-  if(loss===0) return 100;
-  const rs=(gain/period)/(loss/period);
-  return 100-(100/(1+rs));
+function wilder(v,p){
+  if(v.length<p) return [];
+  let a=v.slice(0,p).reduce((x,y)=>x+y,0)/p;
+  const out=[a];
+  for(let i=p;i<v.length;i++){a=(a*(p-1)+v[i])/p;out.push(a);}
+  return out;
 }
+const last=a=>a[a.length-1];
 
-function atr(candles,period=14){
-  if(candles.length<period+1) return NaN;
-  const trs=[];
-  for(let i=1;i<candles.length;i++){
-    const c=candles[i],p=candles[i-1];
-    trs.push(Math.max(
-      c.high-c.low,
-      Math.abs(c.high-p.close),
-      Math.abs(c.low-p.close)
-    ));
+function indicators(c){
+  const close=c.map(x=>x.close);
+  const tr=[],up=[],down=[],gain=[],loss=[];
+  for(let i=1;i<c.length;i++){
+    const a=c[i],b=c[i-1],u=a.high-b.high,d=b.low-a.low,ch=a.close-b.close;
+    tr.push(Math.max(a.high-a.low,Math.abs(a.high-b.close),Math.abs(a.low-b.close)));
+    up.push(u>d&&u>0?u:0);down.push(d>u&&d>0?d:0);
+    gain.push(Math.max(ch,0));loss.push(Math.max(-ch,0));
   }
-  return trs.slice(-period).reduce((a,b)=>a+b,0)/period;
-}
-
-function macd(values){
-  const line=[];
-  for(let i=0;i<values.length;i++){
-    const part=values.slice(0,i+1);
-    line.push(ema(part,12)-ema(part,26));
-  }
-  const valid=line.filter(Number.isFinite);
-  const signal=ema(valid,9);
-  const current=valid[valid.length-1];
+  const atrS=wilder(tr,14),pS=wilder(up,14),mS=wilder(down,14);
+  const dx=atrS.map((_,i)=>{const s=pS[i]+mS[i];return s?100*Math.abs(pS[i]-mS[i])/s:0;});
+  const g=last(wilder(gain,14)),l=last(wilder(loss,14));
+  const e12=emaSeries(close,12),e26=emaSeries(close,26);
+  const line=close.map((_,i)=>e12[i]-e26[i]).filter(Number.isFinite);
+  const sig=emaSeries(line,9);
+  const prevVol=c.slice(-21,-1).reduce((a,x)=>a+x.volume,0)/20;
+  const k=last(c);
   return {
-    line:current,
-    signal,
-    hist:current-signal
+    close:k.close,open:k.open,prevClose:c[c.length-2].close,
+    ema20:last(emaSeries(close,20)),ema50:last(emaSeries(close,50)),
+    rsi:l===0?(g===0?50:100):100-100/(1+g/l),
+    hist:last(line)-last(sig),
+    prevHist:line[line.length-2]-sig[sig.length-2],
+    atr:last(atrS),adx:last(wilder(dx,14)),
+    rvol:prevVol>0?k.volume/prevVol:0
   };
 }
 
-function adx(candles,period=14){
-  if(candles.length<period*2+1){
-    return {adx:NaN,plus:NaN,minus:NaN};
+// 1 = naik, -1 = turun, 0 = netral
+function trend(i){
+  if(i.close>i.ema50&&i.ema20>i.ema50) return 1;
+  if(i.close<i.ema50&&i.ema20<i.ema50) return -1;
+  return 0;
+}
+
+async function candles(symbol,interval){
+  const raw=await getJSON(`/fapi/v1/klines?symbol=${encodeURIComponent(symbol)}&interval=${interval}&limit=${CFG.limit}`);
+  const now=Date.now();
+  const out=raw.filter(k=>k[6]<now).map(k=>({
+    open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]}));
+  if(out.length<100) throw new Error("Riwayat candle kurang");
+  return out;
+}
+
+// Pivot terdekat di depan harga (H1, 150 candle)
+function barrier(c,entry,d){
+  const r=c.slice(-150),levels=[];
+  for(let i=3;i<r.length-3;i++){
+    const key=d===1?"high":"low";
+    const around=r.slice(i-3,i+4).map(x=>x[key]);
+    const pivot=d===1?Math.max(...around):Math.min(...around);
+    if(r[i][key]===pivot&&(pivot-entry)*d>0) levels.push(pivot);
   }
-
-  const tr=[],plusDM=[],minusDM=[];
-  for(let i=1;i<candles.length;i++){
-    const c=candles[i],p=candles[i-1];
-    const up=c.high-p.high;
-    const down=p.low-c.low;
-    tr.push(Math.max(
-      c.high-c.low,
-      Math.abs(c.high-p.close),
-      Math.abs(c.low-p.close)
-    ));
-    plusDM.push(up>down && up>0 ? up : 0);
-    minusDM.push(down>up && down>0 ? down : 0);
-  }
-
-  const dx=[];
-  let plus=NaN,minus=NaN;
-  const start=Math.max(0,tr.length-period*2);
-
-  for(let i=start;i<tr.length;i++){
-    const from=Math.max(0,i-period+1);
-    const trSum=tr.slice(from,i+1).reduce((a,b)=>a+b,0);
-    const pSum=plusDM.slice(from,i+1).reduce((a,b)=>a+b,0);
-    const mSum=minusDM.slice(from,i+1).reduce((a,b)=>a+b,0);
-    if(trSum===0) continue;
-    plus=100*pSum/trSum;
-    minus=100*mSum/trSum;
-    const total=plus+minus;
-    dx.push(total===0 ? 0 : 100*Math.abs(plus-minus)/total);
-  }
-
-  return {
-    adx:dx.length ? dx.slice(-period)
-      .reduce((a,b)=>a+b,0)/Math.min(period,dx.length) : NaN,
-    plus,minus
-  };
+  if(!levels.length) return null;
+  return d===1?Math.min(...levels):Math.max(...levels);
 }
 
-function bollinger(values,period=20){
-  const part=values.slice(-period);
-  if(part.length<period) return null;
-  const mean=part.reduce((a,b)=>a+b,0)/period;
-  const variance=part.reduce((a,b)=>a+(b-mean)**2,0)/period;
-  const sd=Math.sqrt(variance);
-  return {upper:mean+2*sd,middle:mean,lower:mean-2*sd};
-}
-
-function rvol(candles,period=20){
-  if(candles.length<period+1) return NaN;
-  const previous=candles.slice(-period-1,-1);
-  const average=previous.reduce((a,c)=>a+c.volume,0)/period;
-  return average>0 ? candles[candles.length-1].volume/average : NaN;
-}
-
-function indicators(candles){
-  const closes=candles.map(c=>c.close);
-  const last=candles[candles.length-1];
-  const previous=candles[candles.length-2];
-  const mac=macd(closes);
-  const bands=bollinger(closes);
-  const ad=adx(candles);
-  const candleRange=Math.max(
-  last.high-last.low,
-  Number.EPSILON
-);
-
-const bodyHigh=Math.max(last.open,last.close);
-const bodyLow=Math.min(last.open,last.close);
-
-const wickRatio=Math.max(
-  last.high-bodyHigh,
-  bodyLow-last.low
-)/candleRange;
-  return {
-    close:last.close,
-    previousClose:previous.close,
-    candleHigh:last.high,
-    candleOpen:last.open,
-    candleLow:last.low,
-    wickRatio,
-    ema20:ema(closes,20),
-    ema50:ema(closes,50),
-    ema200:ema(closes,200),
-    rsi:rsi(closes),
-    macd:mac,
-    atr:atr(candles),
-    adx:ad.adx,
-    plusDI:ad.plus,
-    minusDI:ad.minus,
-    rvol:rvol(candles),
-    bb:bands,
-    support:Math.min(...candles.slice(-21,-1).map(c=>c.low)),
-    resistance:Math.max(...candles.slice(-21,-1).map(c=>c.high))
-  };
-}
-
-function direction(ind){
-  if(ind.close>ind.ema20 &&
-     ind.ema20>ind.ema50 &&
-     ind.close>ind.ema200) return "LONG";
-
-  if(ind.close<ind.ema20 &&
-     ind.ema20<ind.ema50 &&
-     ind.close<ind.ema200) return "SHORT";
-
-  return "NEUTRAL";
-}
-
-async function getCandles(symbol,interval){
-  const url=API+"/fapi/v1/klines?symbol="+
-    encodeURIComponent(symbol)+
-    "&interval="+interval+"&limit=220";
-
-  const raw=await getJSON(url);
-
-  if(!Array.isArray(raw) || raw.length<205){
-    throw new Error("Data candle tidak cukup");
-  }
-
-  // Candle terakhir biasanya masih berjalan, jadi tidak digunakan.
-  return raw.slice(0,-1).map(k=>({
-    open:Number(k[1]),
-    high:Number(k[2]),
-    low:Number(k[3]),
-    close:Number(k[4]),
-    volume:Number(k[5])
-  }));
-}
-
-async function analyzeCoin(coin){
-  const symbol=coin.symbol;
-
-  const [h4,h1,m30,m15,m5]=await Promise.all([
-    getCandles(symbol,"4h"),
-    getCandles(symbol,"1h"),
-    getCandles(symbol,"30m"),
-    getCandles(symbol,"15m"),
-    getCandles(symbol,"5m")
-  ]);
-
-  const a4=indicators(h4);
-  const a1=indicators(h1);
-  const a30=indicators(m30);
-  const a15=indicators(m15);
-  const a5=indicators(m5);
- // SMART VOLATILITY & VOLUME CONFIRMATION
-const atrPct = (a15.atr / a15.close) * 100;
-
-const marketQualityOk =
-  atrPct >= SMART_FILTER.minAtrPct &&
-  atrPct <= SMART_FILTER.maxAtrPct &&
-  a15.rvol >= SMART_FILTER.minRvol;
-  const trends=[
-    direction(a4),direction(a1),direction(a30)
+async function analyze(coin,btcTrend){
+  const [h4,h1,m15,m5]=await Promise.all(["4h","1h","15m","5m"].map(x=>candles(coin.symbol,x)));
+  const a4=indicators(h4),a1=indicators(h1),a15=indicators(m15),a5=indicators(m5);
+  const t4=trend(a4),t1=trend(a1);
+  const d=t1||t4||(a15.hist>=0?1:-1);
+  const checks=[
+    // [nama, lolos, poin, wajib]
+    ["Tren H4 searah",t4===d,20,true],
+    ["Tren H1 searah",t1===d,20,true],
+    ["Harga vs EMA20 M15",(a15.close-a15.ema20)*d>0,8,true],
+    ["MACD M15",a15.hist*d>0,10,true],
+    ["RSI M15 sehat",d===1?a15.rsi>=50&&a15.rsi<=70:a15.rsi<=50&&a15.rsi>=30,7,true],
+    ["Konfirmasi M5",(a5.close-a5.ema20)*d>0&&(a5.close-a5.open)*d>0&&(a5.hist-a5.prevHist)*d>0,15,true],
+    ["Volume M15 ≥ "+CFG.minRvol+"x",a15.rvol>=CFG.minRvol,10,false],
+    ["ADX H1 ≥ "+CFG.minAdx,a1.adx>=CFG.minAdx,10,false]
   ];
+  const score=checks.reduce((s,x)=>s+(x[1]?x[2]:0),0);
+  const fail=checks.filter(x=>!x[1]).map(x=>x[0]);
+  const blockers=[];
+  if(checks.some(x=>x[3]&&!x[1])||score<CFG.minScore) blockers.push("syarat belum lengkap");
+  if(Math.abs(a15.close-a15.ema20)>CFG.maxStretch*a15.atr) blockers.push("harga terlalu jauh dari EMA20 (jangan kejar)");
+  if(coin.funding*d>CFG.maxFunding) blockers.push("funding terlalu padat");
+  if(coin.symbol!=="BTCUSDT"&&btcTrend===-d) blockers.push("melawan tren BTC H1");
 
-  const allLong=trends.every(x=>x==="LONG");
-  const allShort=trends.every(x=>x==="SHORT");
+  // SL di balik swing M15, jarak 1.2–3 ATR
+  const entry=a5.close,recent=m15.slice(-20);
+  const swing=d===1?Math.min(...recent.map(x=>x.low)):Math.max(...recent.map(x=>x.high));
+  const risk=Math.max((entry-swing)*d+0.2*a15.atr,1.2*a15.atr);
+  if(risk>3*a15.atr) blockers.push("stop loss terlalu lebar");
+  const level=barrier(h1,entry,d);
+  const room=level===null?CFG.maxRR:(level-entry)*d/risk;
+  if(room<CFG.minRR) blockers.push("ruang ke S/R H1 kurang dari "+CFG.minRR+"R");
+  const rr=Math.min(room,CFG.maxRR);
 
-  const longMomentum=
-    a15.close>a15.ema20 &&
-    a15.macd.hist>0 &&
-    a15.rsi>=50 && a15.rsi<=78 &&
-    a15.rvol>=1.1;
-
-  const shortMomentum=
-    a15.close<a15.ema20 &&
-    a15.macd.hist<0 &&
-    a15.rsi>=22 && a15.rsi<=50 &&
-    a15.rvol>=1.1;
-
-  const longEntry=
-    a5.close>a5.ema20 &&
-    a5.close>a5.previousClose &&
-    a5.close>a5.close-(a5.atr*0.1) &&
-    a5.rsi>48 &&
-    a5.macd.hist>0 &&
-a5.wickRatio<=SMART_FILTER.maxWickRatio;
-  const shortEntry=
-  a5.close<a5.ema20 &&
-  a5.close<a5.previousClose &&
-  a5.rsi<52 &&
-  a5.macd.hist<0 &&
-  a5.wickRatio<=SMART_FILTER.maxWickRatio;
-
-  const trendStrength=a30.adx>=16;
-  let side=null;
-
-  if(allLong && longMomentum && longEntry &&
-   trendStrength && marketQualityOk){
-    side="LONG";
-}else if(allShort && shortMomentum && shortEntry &&
-         trendStrength && marketQualityOk){
-  side="SHORT";
-  }
-  
-  let score=0;
-  if(allLong || allShort) score+=30;
-  if(a30.adx>=20) score+=10;
-  if(a1.adx>=18) score+=5;
-  if(longMomentum || shortMomentum) score+=20;
-  if(longEntry || shortEntry) score+=15;
-  if(a15.rvol>=1.5) score+=10;
-  else if(a15.rvol>=1.1) score+=5;
-  if(a15.bb && (
-    a15.close>a15.bb.upper ||
-    a15.close<a15.bb.lower
-  )) score+=5;
-  if(a5.atr/a5.close*100>0.05) score+=5;
-
-  if(a30.adx>=20) score+=10;
-  if(a1.adx>=18) score+=5;
-  if(longMomentum || shortMomentum) score+=20;
-  if(longEntry || shortEntry) score+=15;
-  if(a15.rvol>=1.5) score+=10;
-  else if(a15.rvol>=1.1) score+=5;
-  if(a15.bb && (
-    a15.close>a15.bb.upper ||
-    a15.close<a15.bb.lower
-  )) score+=5;
-  if(a5.atr/a5.close*100>0.05) score+=5;
-
-  // EARLY MOMENTUM DETECTOR
-  const longVotes=trends.filter(x=>x==="LONG").length;
-  const shortVotes=trends.filter(x=>x==="SHORT").length;
-
-  let earlySide=null;
-  let earlyScore=0;
-
-  if(!side && longVotes>=2 && longMomentum &&
-     a30.adx>=14 && a15.rvol>=1.05){
-    earlySide="EARLY LONG";
-    earlyScore=longVotes*20+20+
-      (a30.adx>=20?10:0)+
-      (a15.rvol>=1.5?10:0);
-  }else if(!side && shortVotes>=2 && shortMomentum &&
-     a30.adx>=14 && a15.rvol>=1.05){
-    earlySide="EARLY SHORT";
-    earlyScore=shortVotes*20+20+
-      (a30.adx>=20?10:0)+
-      (a15.rvol>=1.5?10:0);
-  }
-
-  const entry=a5.close;
-  const risk=a5.atr*1.3;
-  let sl,tp;
-
-  if(side==="LONG"){
-    sl=entry-risk;
-    tp=entry+risk*1.8;
-  }else if(side==="SHORT"){
-    sl=entry+risk;
-    tp=entry-risk*1.8;
-  }
-
-  return {
-    symbol,side,score,entry,sl,tp,
-    earlySide,earlyScore,
-    a4,a1,a30,a15,a5,
-    volatility:coin.rangePct,
-    change:coin.change,
-    volume:coin.volume
-  };
+  return {...coin,d,score,fail,blockers,signal:blockers.length?"WAIT":d===1?"LONG":"SHORT",
+    entry,sl:entry-d*risk,tp:entry+d*risk*rr,rr,a1,a15};
 }
 
-function money(n){
-  if(!Number.isFinite(n)) return "-";
-  return "$"+fmt(n,8);
+function price(n,tick){
+  const dec=(String(tick).replace(/0+$/,"").split(".")[1]||"").length;
+  return (Math.round(n/tick)*tick).toFixed(dec);
 }
+const box=(k,v)=>`<div><small>${k}</small><b>${v}</b></div>`;
 
-function signalHTML(item){
-  const isEarly = !item.side && !!item.earlySide;
-  const displaySide = item.side || item.earlySide || "WAIT";
-  const isLong = displaySide.includes("LONG");
-  const cls = isLong ? "long" : "short";
-  const sideCls = isLong ? "buy" : "sell";
-
-  const score = isEarly ? item.earlyScore : item.score;
-  const heading = isEarly ? displaySide : displaySide;
-
-  return `
-  <article class="signal ${cls}">
-    <div class="signal-head">
-      <div>
-        <h3>${item.symbol}
-          <span class="${sideCls}">${heading}</span>
-        </h3>
-        <span class="tag">
-          ${isEarly ? "EARLY MOMENTUM" : "CONFIRMED SIGNAL"}
-        </span>
-      </div>
-      <div class="score ${sideCls}">${score}/100</div>
+function card(x){
+  const active=x.signal!=="WAIT";
+  const cls=active?(x.d===1?"long":"short"):"";
+  return `<article class="signal ${cls}">
+    <h3>${x.symbol} <span class="${active?(x.d===1?"buy":"sell"):""}">${x.signal}</span> · ${x.score}/100</h3>
+    <div class="grid">
+      ${box("RSI M15",x.a15.rsi.toFixed(1))}${box("ADX H1",x.a1.adx.toFixed(1))}
+      ${box("RVOL M15",x.a15.rvol.toFixed(2)+"x")}${box("Funding",(x.funding*100).toFixed(4)+"%")}
+      ${active?box("Entry",price(x.entry,x.tick))+box("Stop Loss",price(x.sl,x.tick))+
+        box("Take Profit",price(x.tp,x.tick))+box("Risk : Reward","1 : "+x.rr.toFixed(2)):""}
     </div>
-
-    <div class="data-grid">
-      <div class="data">
-        <small>Harga M5</small>
-        <b>${money(item.a5.close)}</b>
-      </div>
-      <div class="data">
-        <small>RSI M15</small>
-        <b>${fmt(item.a15.rsi,2)}</b>
-      </div>
-      <div class="data">
-        <small>ADX M30</small>
-        <b>${fmt(item.a30.adx,2)}</b>
-      </div>
-      <div class="data">
-        <small>RVOL M15</small>
-        <b>${fmt(item.a15.rvol,2)}x</b>
-      </div>
-      <div class="data">
-        <small>ATR M15</small>
-        <b>${fmt(item.a15.atr/item.a15.close*100,3)}%</b>
-      </div>
-      <div class="data">
-        <small>Tren H4/H1/M30</small>
-        <b>${item.a4 ? direction(item.a4) : "-"} / ${direction(item.a1)} / ${direction(item.a30)}</b>
-      </div>
-    </div>
-
-    ${isEarly ? `
-      <p class="warning">
-        Momentum awal terdeteksi. Konfirmasi entry M5 belum lengkap.
-        Jangan gunakan sebagai sinyal entry.
-      </p>
-    ` : `
-      <div class="data-grid">
-        <div class="data"><small>Entry indikatif</small><b>${money(item.entry)}</b></div>
-        <div class="data"><small>Stop Loss</small><b>${money(item.sl)}</b></div>
-        <div class="data"><small>Take Profit</small><b>${money(item.tp)}</b></div>
-      </div>
-    `}
+    <p class="muted">${active
+      ?"Alasan: tren H4 & H1 searah, momentum M15 dan M5 terkonfirmasi."+(x.fail.length?" Catatan, belum terpenuhi: "+x.fail.join(", "):"")
+      :"Arah dipantau: "+(x.d===1?"LONG":"SHORT")+". Menunggu karena "+x.blockers.join("; ")+"."+(x.fail.length?" Belum terpenuhi: "+x.fail.join(", ")+".":"")}</p>
   </article>`;
 }
 
-function renderSignals(results){
-  const signals=results
-    .filter(x=>x.side || x.earlySide)
-    .sort((a,b)=>{
-      const scoreA=a.side ? a.score : a.earlyScore;
-      const scoreB=b.side ? b.score : b.earlyScore;
-      return scoreB-scoreA;
-    });
-
-  const confirmed=signals.filter(x=>x.side).length;
-  const early=signals.filter(x=>!x.side && x.earlySide).length;
-
-  $("signalCount").textContent=confirmed;
-
-  if(!signals.length){
-    $("scanner-results").innerHTML=
-      '<p class="muted">Belum ada sinyal terkonfirmasi atau momentum awal. Scanner terus memantau pasar.</p>';
-    return;
-  }
-
-  $("scanner-results").innerHTML=`
-    <p class="muted">
-      Sinyal terkonfirmasi: ${confirmed} ·
-      Momentum awal: ${early}
-    </p>
-    ${signals.map(signalHTML).join("")}
-  `;
-}
-  
-function renderWatchlist(coins){
-  const top=coins.slice(0,12);
-  $("watchlist").innerHTML=top.map(c=>`
-    <tr>
-      <td><b>${c.symbol}</b></td>
-      <td>${fmt(c.rangePct,2)}%</td>
-      <td>${pct(c.change)}</td>
-      <td>${(c.volume/1000000).toFixed(1)}M</td>
-    </tr>
-  `).join("");
-}
-
-async function worker(items,limit,callback){
-  let index=0;
-  const output=[];
-
-  async function run(){
-    while(index<items.length){
-      const current=index++;
-      try{
-        const result=await callback(items[current]);
-        if(result) output.push(result);
-      }catch(error){
-        console.warn(items[current].symbol,error.message);
-      }
-    }
-  }
-
-  await Promise.all(
-    Array.from({length:Math.min(limit,items.length)},run)
-  );
-  return output;
+async function pool(items,limit,fn){
+  let i=0;
+  await Promise.all(Array.from({length:limit},async()=>{
+    while(i<items.length) await fn(items[i++]);
+  }));
 }
 
 async function scan(){
   if(scanning) return;
-  scanning=true;
-  $("retry").disabled=true;
-  $("scanner-results").innerHTML=
-    '<p class="muted">Sedang menganalisis pasar...</p>';
-  setProgress(0,1);
-
+  scanning=true;$("retry").disabled=true;
+  $("results").textContent="Sedang menganalisis...";
+  $("progressBar").style.width="0";
   try{
-    setStatus("Mengambil daftar kontrak Binance Futures...");
+    $("status").textContent="Mengambil daftar kontrak...";
+    const [info,tickers,premium]=await Promise.all(
+      ["/fapi/v1/exchangeInfo","/fapi/v1/ticker/24hr","/fapi/v1/premiumIndex"].map(getJSON));
+    const meta=new Map(info.symbols
+      .filter(s=>s.status==="TRADING"&&s.contractType==="PERPETUAL"&&s.quoteAsset==="USDT"&&s.underlyingType==="COIN")
+      .map(s=>[s.symbol,+s.filters.find(f=>f.filterType==="PRICE_FILTER").tickSize]));
+    const funding=new Map(premium.map(p=>[p.symbol,+p.lastFundingRate]));
+    const coins=tickers
+      .filter(t=>meta.has(t.symbol)&&+t.quoteVolume>=CFG.minVolume&&Math.abs(+t.priceChangePercent)<=CFG.maxChange&&+t.lowPrice>0)
+      .map(t=>({symbol:t.symbol,tick:meta.get(t.symbol),funding:funding.get(t.symbol)||0,
+        rank:Math.log10(+t.quoteVolume)**2*Math.min((t.highPrice-t.lowPrice)/t.lowPrice*100,15)}))
+      .sort((a,b)=>b.rank-a.rank).slice(0,CFG.maxCoins);
 
-    const [exchange,tickers]=await Promise.all([
-      getJSON(API+"/fapi/v1/exchangeInfo"),
-      getJSON(API+"/fapi/v1/ticker/24hr")
-    ]);
+    const btc=trend(indicators(await candles("BTCUSDT","1h")));
+    $("market").textContent="Tren BTC H1: "+(btc===1?"NAIK":btc===-1?"TURUN":"NETRAL");
 
-    const allowed=new Set(
-      exchange.symbols
-        .filter(s=>
-          s.status==="TRADING" &&
-          s.contractType==="PERPETUAL" &&
-          s.quoteAsset==="USDT"
-        )
-        .map(s=>s.symbol)
-    );
-
-    const candidates=tickers
-      .filter(t=>
-        allowed.has(t.symbol) &&
-        Number(t.quoteVolume)>=MIN_VOLUME &&
-        Number(t.lastPrice)>0
-      )
-      .map(t=>{
-        const high=Number(t.highPrice);
-        const low=Number(t.lowPrice);
-        const last=Number(t.lastPrice);
-        const rangePct=(high-low)/last*100;
-        return {
-          symbol:t.symbol,
-          volume:Number(t.quoteVolume),
-          change:Number(t.priceChangePercent),
-          rangePct
-        };
-      })
-      .filter(c =>
-        Math.abs(c.change) >= SMART_FILTER.min24hChange &&
-        Math.abs(c.change) <= SMART_FILTER.max24hChange &&
-        c.rangePct >= SMART_FILTER.minRangePct &&
-        c.rangePct <= SMART_FILTER.maxRangePct
-      )
-     .sort((a,b)=>
-        (b.rangePct*Math.log10(b.volume+1))-
-        (a.rangePct*Math.log10(a.volume+1))
-      )
-      .slice(0,MAX_COINS);
-
-    if(!candidates.length){
-      throw new Error("Tidak ada kandidat yang memenuhi filter volume.");
-    }
-
-    renderWatchlist(candidates);
-    $("scanned").textContent="0";
-    setStatus("Menganalisis "+candidates.length+" koin pada 5 timeframe...");
-
-    let completed=0;
-    const results=await worker(candidates,3,async coin=>{
-      const result=await analyzeCoin(coin);
-      completed++;
-      $("scanned").textContent=completed;
-      setProgress(completed,candidates.length);
-      setStatus("Menganalisis "+coin.symbol+
-        " · "+completed+"/"+candidates.length);
-      return result;
+    const results=[];let done=0,failed=0;
+    await pool(coins,3,async coin=>{
+      try{results.push(await analyze(coin,btc));}
+      catch(e){failed++;console.warn(coin.symbol,e.message);}
+      done++;
+      $("progressBar").style.width=done/coins.length*100+"%";
+      $("status").textContent="Menganalisis "+done+"/"+coins.length;
     });
+    if(!results.length) throw new Error("Semua koin gagal dianalisis");
 
-    renderSignals(results);
-    setStatus(
-      "Selesai · "+results.length+
-      " koin berhasil dianalisis · Pembaruan 5 menit."
-    );
-
-  }catch(error){
-    console.error(error);
-    setStatus("Gagal mengambil data: "+error.message+
-      ". Tekan Scan ulang beberapa saat lagi.");
-    $("scanner-results").innerHTML=
-      '<p class="warning">Data belum berhasil dimuat. Periksa koneksi internet atau coba lagi nanti.</p>';
+    results.sort((a,b)=>(a.signal==="WAIT")-(b.signal==="WAIT")||b.score-a.score);
+    const n=results.filter(x=>x.signal!=="WAIT").length;
+    $("results").innerHTML=results.slice(0,Math.max(10,n)).map(card).join("");
+    $("status").textContent=`Selesai ${new Date().toLocaleTimeString("id-ID")} · ${results.length} koin berhasil, ${failed} gagal · ${n} sinyal`;
+  }catch(e){
+    console.error(e);
+    $("status").textContent="Gagal: "+e.message;
+    $("results").textContent="Data belum bisa dimuat. Periksa koneksi lalu coba lagi.";
   }finally{
-    scanning=false;
-    $("retry").disabled=false;
+    scanning=false;$("retry").disabled=false;
+    schedule();
   }
 }
 
+// Scan 10 detik setelah candle M5 berikutnya ditutup
+function schedule(){
+  clearTimeout(timer);
+  timer=setTimeout(scan,300000-Date.now()%300000+10000);
+}
 $("retry").addEventListener("click",scan);
-
 scan();
-
-if(timer) clearInterval(timer);
-timer=setInterval(()=>{
-  if(!scanning) scan();
-},REFRESH_MS);
 </script>
 </body>
 </html>
